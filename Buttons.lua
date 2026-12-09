@@ -482,9 +482,19 @@ function MaxDps:Fetch(event)
     if self.rotationEnabled then
         self:DisableRotationTimer()
     end
+    local previousSpell = self.Spell
     self.Spell = nil
 
     self:GlowClear()
+    -- Reset every published representation before replacing the button map.
+    -- The next callback may return nil (for example, engine-only visual hints).
+    if previousSpell ~= nil then
+        if MaxDpsSpellFrame then
+            if self.db.global.spellFrame.enabled then self:UpdateSpellFrame(0) end
+            MaxDpsSpellFrame:Hide()
+        end
+        if WeakAuras then WeakAuras.ScanEvents('MAXDPS_SPELL_UPDATE', nil) end
+    end
 
     self.Spells = {}
     self.ItemSpells = {}
