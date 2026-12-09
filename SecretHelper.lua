@@ -454,13 +454,13 @@ function MaxDps.IsTrackedAuraActive(spellID)
     if entry.cooldownIDs == nil then entry.resolvedAt = GetTime() end
     local UID = IsPlayerScoped(spellID) and "player" or TargetWatcherKey()
 
-    local enabled = GetCVar("cooldownViewerEnabled")
     local viewerBuff = ViewerBuffActive(entry)
-    if enabled == "1" and viewerBuff then
-        return viewerBuff
-    else
-        return viewerBuff or (MaxDps.watcherExpires[UID] and MaxDps.watcherExpires[UID][origSpellName] and GetTime() < MaxDps.watcherExpires[UID][origSpellName])
-    end
+    -- A readable inactive result is authoritative, just like an active result.
+    -- Use the cast estimate only when the viewer cannot answer.
+    if viewerBuff ~= nil then return viewerBuff, "viewer" end
+    local estimated = MaxDps.watcherExpires[UID] and MaxDps.watcherExpires[UID][origSpellName]
+        and GetTime() < MaxDps.watcherExpires[UID][origSpellName]
+    return estimated, "estimate"
 end
 
 local scratchCooldown
