@@ -350,6 +350,12 @@ end
 
 MaxDps.watcherExpires = {}
 MaxDps.watcherStacks = {}
+local function TargetWatcherKey()
+    if C_Secrets.ShouldUnitIdentityBeSecret("target") then return "target" end
+    local guid = UnitGUID("target")
+    return guid and not MaxDps:issecretvalue(guid) and guid or "target"
+end
+
 local function makeWatcher()
     if not MaxDps.CooldownViewerWatcher then
         local watcherExpire = 0
@@ -364,15 +370,7 @@ local function makeWatcher()
                 or C_Spell.IsSpellHelpful(spellId) and  spellNameDuration[origSpellName] and GetTime() + spellNameDuration[origSpellName]
                 or C_Spell.IsSpellHelpful(spellId) and GetTime() + 60
                 or GetTime() + 9
-                local targetGUID = not C_Secrets.ShouldUnitIdentityBeSecret("target") and UnitGUID("target")
-                local UID
-                if IsPlayerScoped(spellId) then
-                    UID = "player"
-                elseif targetGUID and not MaxDps:issecretvalue(targetGUID) then
-                    UID = targetGUID
-                else
-                    UID = "target"
-                end
+                local UID = IsPlayerScoped(spellId) and "player" or TargetWatcherKey()
                 if not MaxDps:issecretvalue(UID) then
                     if not MaxDps.watcherExpires[UID] then
                         MaxDps.watcherExpires[UID] = {}
@@ -454,15 +452,7 @@ function MaxDps.IsTrackedAuraActive(spellID)
         entry.cooldownIDs = nil
     end
     if entry.cooldownIDs == nil then entry.resolvedAt = GetTime() end
-    local targetGUID = UnitGUID("target")
-    local UID
-    if IsPlayerScoped(spellID) then
-        UID = "player"
-    elseif targetGUID and not MaxDps:issecretvalue(targetGUID) then
-        UID = targetGUID
-    else
-        UID = "target"
-    end
+    local UID = IsPlayerScoped(spellID) and "player" or TargetWatcherKey()
 
     local enabled = GetCVar("cooldownViewerEnabled")
     local viewerBuff = ViewerBuffActive(entry)
@@ -549,15 +539,7 @@ function MaxDps.Power(resource, isPercent)
 end
 
 function MaxDps.Stacks(_unit, spellID, filter)
-    local targetGUID = UnitGUID("target")
-    local UID
-    if IsPlayerScoped(spellID) then
-        UID = "player"
-    elseif targetGUID and not MaxDps:issecretvalue(targetGUID) then
-        UID = targetGUID
-    else
-        UID = "target"
-    end
+    local UID = IsPlayerScoped(spellID) and "player" or TargetWatcherKey()
     local spellName = C_Spell.GetSpellName(spellID)
 
     local tracked =

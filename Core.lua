@@ -650,6 +650,10 @@ function MaxDps:UNIT_EXITED_VEHICLE(_, unit)
 end
 
 function MaxDps:PLAYER_TARGET_CHANGED()
+    -- Invalidate anonymous estimates before the immediate rotation evaluation.
+    -- Player buffs and timers keyed by a readable GUID remain independent.
+    if self.watcherExpires then self.watcherExpires.target = nil end
+    if self.watcherStacks then self.watcherStacks.target = nil end
     if self.rotationEnabled then
         if UnitIsFriend('player', 'target') then
             return
