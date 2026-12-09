@@ -1099,6 +1099,28 @@ function MaxDps:CheckTalents()
                 end
             end
         end
+    elseif MaxDps:IsForeverWow() then
+        -- Forever uses trait configurations, but has no Retail hero trees.
+        local configID = C_ClassTalents.GetActiveConfigID()
+        local config = configID and C_Traits.GetConfigInfo(configID)
+        for _, treeID in ipairs(config and config.treeIDs or {}) do
+            for _, nodeID in ipairs(C_Traits.GetTreeNodes(treeID) or {}) do
+                local node = C_Traits.GetNodeInfo(configID, nodeID)
+                if node then
+                    local active = node.activeEntry
+                    local entries = node.entryIDs or (active and { active.entryID }) or {}
+                    local selected = active and active.entryID or (#entries == 1 and entries[1])
+                    local rank = active and active.rank or node.currentRank or 0
+                    for _, entryID in ipairs(entries) do
+                        local entry = C_Traits.GetEntryInfo(configID, entryID)
+                        local definition = entry and entry.definitionID and C_Traits.GetDefinitionInfo(entry.definitionID)
+                        if definition and definition.spellID then
+                            self.PlayerTalents[definition.spellID] = entryID == selected and rank > 0 and rank or false
+                        end
+                    end
+                end
+            end
+        end
     elseif MaxDps:IsMistsWow() then
         for t=1,6 do
             for i=1,3 do
