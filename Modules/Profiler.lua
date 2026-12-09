@@ -30,24 +30,34 @@ function Profiler:StopProfiler()
 end
 
 function Profiler:UNIT_AURA(e, unit)
-	if UnitIsUnit(unit, 'player') then
-		for i = 1, 40 do
-			local name, _, _, debuffType, _, _, unitCaster, _, _, spellId = UnitAura('player', i)
-			if spellId and not self.PlayerAuras[spellId] then
-				self.PlayerAuras[spellId] = name
-			end
-		end
-	end
-
-	if UnitIsUnit(unit, 'target') then
-		for i = 1, 40 do
-			local name, _, _, debuffType, _, _, unitCaster, _, _, spellId = UnitAura('target', i, 'PLAYER|HARMFUL')
-			print(spellId)
-			if spellId and not self.TargetAuras[spellId] then
-				self.TargetAuras[spellId] = name
-			end
-		end
-	end
+    -- On Forever a restricted aura query throws before returning any fields.
+    if C_Secrets and C_Secrets.ShouldAurasBeSecret then
+        local restricted = C_Secrets.ShouldAurasBeSecret()
+        if MaxDps:issecretvalue(restricted) or restricted then return end
+    end
+    local output, filter
+    if UnitIsUnit(unit, 'player') then
+        output, filter = self.PlayerAuras, 'HELPFUL'
+    elseif UnitIsUnit(unit, 'target') then
+        output, filter = self.TargetAuras, 'PLAYER|HARMFUL'
+    else
+        return
+    end
+    for index = 1, 255 do
+        local restricted = C_Secrets and C_Secrets.ShouldUnitAuraIndexBeSecret
+            and C_Secrets.ShouldUnitAuraIndexBeSecret(unit, index, filter)
+        if not MaxDps:issecretvalue(restricted) and not restricted then
+            local aura = C_UnitAuras.GetAuraDataByIndex(unit, index, filter)
+            if not MaxDps:issecretvalue(aura) then
+                if not aura then break end
+                local id, name = aura.spellId, aura.name
+                if not MaxDps:issecretvalue(id) and type(id) == 'number'
+                    and not MaxDps:issecretvalue(name) and type(name) == 'string' then
+                    output[id] = name
+                end
+            end
+        end
+    end
 end
 
 function Profiler:SpellEvent(e, unit, _, spellId)
@@ -55,12 +65,15 @@ function Profiler:SpellEvent(e, unit, _, spellId)
 		return
 	end
 
+	if MaxDps:issecretvalue(spellId) or type(spellId) ~= 'number' then return end
 	if self.Spells[spellId] then
 		return
 	end
 
-	local spellName = MaxDps:IsRetailWow() and GetSpellInfo(spellId).name or GetSpellInfo(spellId)
-	self.Spells[spellId] = spellName
+	local spellName = C_Spell.GetSpellName(spellId)
+	if not MaxDps:issecretvalue(spellName) and type(spellName) == 'string' then
+		self.Spells[spellId] = spellName
+	end
 end
 
 function Profiler:SanitizeSpellName(spellName)
