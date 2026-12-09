@@ -1359,7 +1359,12 @@ function MaxDps:GlowSpell(spellId)
         local spellInfo = GetSpellInfo(spellId)
         local spellName = spellInfo and spellInfo.name
 
-        if not IsMounted() then
+        self.missingSpellWarnings = self.missingSpellWarnings or {}
+        local warningKey = spellName or spellId
+        if not IsMounted() and (self.db.global.debugMode or not self.missingSpellWarnings[warningKey]) then
+            -- Fetch runs repeatedly during normal play. Keep this set across
+            -- button rebuilds; debug mode can opt back into repeated warnings.
+            self.missingSpellWarnings[warningKey] = true
             self:Print(
                 self.Colors.Error ..
                 'Spell not found on action bars: ' ..
