@@ -529,7 +529,7 @@ function MaxDps.Power(resource, isPercent)
         local maximum = UnitPowerMax("player", powerType)
         return maximum > 0 and current / maximum * 100 or 0
     else
-        if resource == "Mana" or resource == "Energy" or resource == "rage" then
+        if resource == "Mana" or resource == "Energy" or resource == "Rage" then
             return math.huge
         end
         if resource ~= "ComboPoints" then
