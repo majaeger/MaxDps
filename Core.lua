@@ -698,14 +698,14 @@ end
 function MaxDps:ButtonFetch(event)
     --ButtenFetchTable[event] = ButtenFetchTable[event] and ButtenFetchTable[event] + 1 or 1
     if self.rotationEnabled then
-        if event ~= "SPELLS_CHANGED" or event ~= "UPDATE_SHAPESHIFT_FORM" or event ~= "UPDATE_BONUS_ACTIONBAR" or event ~= "UPDATE_STEALTH" then
-            if self.fetchTimer then
-                self:CancelTimer(self.fetchTimer)
-            end
-            self.fetchTimer = self:ScheduleTimer('Fetch', 0.5, event)
+        if self.fetchTimer then
+            self:CancelTimer(self.fetchTimer)
+            self.fetchTimer = nil
         end
         if event == "SPELLS_CHANGED" or event == "UPDATE_SHAPESHIFT_FORM" or event == "UPDATE_BONUS_ACTIONBAR" or event == "UPDATE_STEALTH" then
-            MaxDps.Fetch(self, event)
+            self:Fetch(event)
+        else
+            self.fetchTimer = self:ScheduleTimer('Fetch', 0.5, event)
         end
     end
 end
