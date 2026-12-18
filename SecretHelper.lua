@@ -193,7 +193,8 @@ function MaxDps.CacheSpells()
     end
     for id,duration in pairs(MaxDps.SHORT_BUFFS) do
         C_Spell.RequestLoadSpellData(id)
-        spellNameDuration[C_Spell.GetSpellName(id)] = duration
+        local n = C_Spell.GetSpellName(id)
+        if n then spellNameDuration[n] = duration end
     end
 
     local categories = GetCategoryEnum()
@@ -221,7 +222,8 @@ function MaxDps.CacheSpells()
         end
     end
     for spellID, duration in pairs(MaxDps.DOTS) do
-        MaxDps.DOTSName[C_Spell.GetSpellName(spellID)] = duration
+        local n = C_Spell.GetSpellName(spellID)
+        if n then MaxDps.DOTSName[n] = duration end
     end
 end
 
